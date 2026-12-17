@@ -13,13 +13,15 @@ set -euo pipefail
 cd "$(dirname "$0")"
 REPO="$(pwd)"
 
-# SHA-1 of the maintainer's "CopyPaste Local Signing" certificate; set
-# FIOKA_SIGN_ID to your own. Without one, the app is signed ad-hoc: it builds
-# and runs, but Accessibility has to be granted again after every rebuild.
-SIGN_ID="${FIOKA_SIGN_ID:-${COPYPASTE_SIGN_ID:-67B262BB8BC8C6383D826076F21DDC9076392CA6}}"
-if ! security find-certificate -Z 2>/dev/null | grep -qi "$SIGN_ID"; then
+# SHA-1 of the signing certificate: FIOKA_SIGN_ID, else this clone's
+# `git config fioka.signId`, else the maintainer's "CopyPaste Local Signing".
+# Without one, the app is signed ad-hoc: it builds and runs, but its
+# permissions have to be granted again after every rebuild.
+SIGN_ID="${FIOKA_SIGN_ID:-${COPYPASTE_SIGN_ID:-$(git config fioka.signId || echo 67B262BB8BC8C6383D826076F21DDC9076392CA6)}}"
+if ! security find-identity -p codesigning 2>/dev/null | grep -qi "$SIGN_ID"; then
   echo "note: no stable signing identity found, signing ad-hoc."
-  echo "      After a rebuild, turn Fioka's Accessibility switch off and on again."
+  echo "      After a rebuild, remove Fioka from Accessibility and Screen Recording"
+  echo "      in System Settings and add it again."
   echo "      The README's Install section shows how to make a stable identity."
   SIGN_ID="-"
 fi

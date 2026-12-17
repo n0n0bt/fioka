@@ -14,7 +14,7 @@ import UniformTypeIdentifiers
 final class ScreenshotController: NSObject, NSWindowDelegate {
   static let shared = ScreenshotController()
 
-  private var isCapturing = false
+  private(set) var isCapturing = false
   private var editors: [NSWindow: ScreenshotEditor] = [:]
   private var previousApp: NSRunningApplication?
 
@@ -26,6 +26,7 @@ final class ScreenshotController: NSObject, NSWindowDelegate {
 
   func capture() {
     guard !isCapturing, !RegionSelector.shared.isActive else { return }
+    guard ScreenRecording.check() else { return }
     isCapturing = true
     if NSWorkspace.shared.frontmostApplication != NSRunningApplication.current {
       previousApp = NSWorkspace.shared.frontmostApplication

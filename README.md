@@ -139,6 +139,8 @@ Signing*) and pass its SHA-1 to the script:
 FIOKA_SIGN_ID=<certificate SHA-1> ./install.sh
 ```
 
+or save it for this clone with `git config fioka.signId <certificate SHA-1>`.
+
 Without one, the script falls back to ad-hoc signing and still works.
 
 `./release.sh` builds the universal `.dmg` that goes on the releases page.

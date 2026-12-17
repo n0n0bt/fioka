@@ -159,9 +159,12 @@ appears in the card bar with no special-casing.
   at `.accurate`, unlike the `.fast` title-generating pass in `HistoryItem`.
 - `TextCaptureController` — orchestrates, and is started from `AppDelegate`.
 
-Needs **Screen Recording** permission. ScreenCaptureKit reports a missing grant
-as an ordinary capture failure, not a distinct error, so failures are surfaced
-with a hint about the permission rather than a precise cause.
+Needs **Screen Recording** permission. `ScreenRecording.check()` runs before the
+overlay or `screencapture` starts: once the crosshair is up it takes every
+click, so macOS's own permission dialog cannot be answered. ScreenCaptureKit
+reports a missing grant as an ordinary capture failure, not a distinct error,
+so later failures are surfaced with a hint about the permission rather than a
+precise cause.
 
 ### Screenshot editor
 
@@ -239,7 +242,7 @@ identifier "com.naumchedev.fioka" and certificate leaf = H"67b262bb..."
 
 Both scripts sign through `scripts/sign-app.sh`, which signs nested code deepest-first. Xcode leaves embedded frameworks (Sparkle especially) on their original signature, and dyld refuses to load a framework whose Team ID differs from the process — which surfaces as a confusing dyld error, not a signing one. Do not suppress codesign's stderr; a silent failure here produces a bundle that fails to launch for an apparently unrelated reason.
 
-Without that certificate (anyone else's machine) both scripts fall back to ad-hoc; `FIOKA_SIGN_ID` points them at another one. Releases are signed with the same certificate, so a downloaded update keeps its Accessibility grant, but they are **not notarized** (no paid developer account): Gatekeeper rejects them until the user clicks Open Anyway, as the README and website explain. `install.sh` leaves an installed Maccy alone and only warns if it is running.
+Without that certificate both scripts fall back to ad-hoc; `FIOKA_SIGN_ID` points them at another one. `install.sh` also reads `git config fioka.signId`, for a certificate that should stay out of the repo. After a signature change the old grants look switched on but no longer match; clear them with `tccutil reset ScreenCapture com.naumchedev.fioka` (and `Accessibility`). Releases are signed with the same certificate, so a downloaded update keeps its Accessibility grant, but they are **not notarized** (no paid developer account): Gatekeeper rejects them until the user clicks Open Anyway, as the README and website explain. `install.sh` leaves an installed Maccy alone and only warns if it is running.
 
 **Stray build copies steal the launch.** Xcode registers build products with
 LaunchServices, so Spotlight or `open -a Fioka` can start

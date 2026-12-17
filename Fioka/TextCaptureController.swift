@@ -21,6 +21,7 @@ final class TextCaptureController {
 
   func capture() {
     guard !isCapturing, !RegionSelector.shared.isActive else { return }
+    guard ScreenRecording.check() else { return }
     isCapturing = true
 
     RegionSelector.shared.begin { [weak self] rect in
