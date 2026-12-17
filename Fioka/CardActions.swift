@@ -1,6 +1,5 @@
 import AppKit
 import Defaults
-import ImageIO
 import UniformTypeIdentifiers
 
 /// One quick action on a clipboard card: convert an image, resize it, share a
@@ -117,14 +116,14 @@ enum CardActions {
     return ImageConverter.isImageFile(url) && FileManager.default.isReadableFile(atPath: url.path)
   }
 
-  private static func imageSource(for item: HistoryItem) -> CGImageSource? {
+  private static func image(for item: HistoryItem) throws -> CGImage {
     if let data = item.imageData {
-      return CGImageSourceCreateWithData(data as CFData, nil)
+      return try ImageConverter.image(from: data)
     }
     if let url = item.fileURLs.first {
-      return CGImageSourceCreateWithURL(url as CFURL, nil)
+      return try ImageConverter.image(at: url)
     }
-    return nil
+    throw ConversionError.unreadable
   }
 
   /// File name for the output: the source file's name if there is one, else a
@@ -152,10 +151,7 @@ enum CardActions {
     suffix: String? = nil,
     toPasteboard: Bool = true
   ) throws -> URL {
-    guard let source = imageSource(for: item) else {
-      throw ConversionError.unreadable
-    }
-    let data = try ImageConverter.data(from: source, as: format, quality: quality, scale: scale)
+    let data = try ImageConverter.data(from: image(for: item), as: format, quality: quality, scale: scale)
     let url = try outputDirectory()
       .appendingPathComponent(baseName(for: item, suffix: suffix))
       .appendingPathExtension(for: format.type)

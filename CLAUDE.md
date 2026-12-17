@@ -139,6 +139,8 @@ pieces — `FileKind`, `ConvertedFile` naming, `ExternalTool` — are in
   `CGEventSource.keyState`. Also holds `WheelSegments`, what each wheel offers.
 - `ImageConverter` — the ImageIO pipeline shared with `CardActions`. Applies
   EXIF orientation (via the thumbnail API) because metadata is not copied.
+  ImageIO cannot read SVG (it opens the file but finds 0 images), so AppKit
+  draws those, with the long side kept between 1024 and 8192 px.
 - `Observables/DropWheel`, `Views/DropWheelView` — state and drawing.
   `DropWheelTests.testRenderWheels` writes `/tmp/maccy-wheel-*.png`.
 - Disable with `defaults write com.naumchedev.fioka dropWheelEnabled -bool false`.

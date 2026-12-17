@@ -61,7 +61,7 @@ installing anything.
 
 | Files | ⇧ Formats | ⌘ Tools |
 |---|---|---|
-| Images | PNG, JPEG, HEIC, WebP, TIFF, AVIF, BMP, PDF | Compress, combine into one PDF, resize, remove metadata, copy text (OCR), edit |
+| Images (SVG too) | PNG, JPEG, HEIC, WebP, TIFF, AVIF, BMP, PDF | Compress, combine into one PDF, resize, remove metadata, copy text (OCR), edit |
 | Video | MP4, MOV, M4V, GIF, M4A | Compress (HEVC), 720p, mute, save a frame |
 | Audio | M4A, WAV, AIFF, FLAC, ALAC | Compress, mono, normalize |
 | PDF | PNG, JPEG (per page), TXT, DOCX, RTF | Compress, merge (images can be mixed in), split, rotate, copy text |

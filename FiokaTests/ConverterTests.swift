@@ -41,6 +41,76 @@ class ConverterTests: XCTestCase {
     XCTAssertEqual(document.pageCount, 1)
   }
 
+  // MARK: - SVG
+
+  func testSVGConvertsToEveryImageFormat() throws {
+    let svg = try makeSVG(width: 24, height: 12)
+    for format in ImageExportFormat.available {
+      let output = try ImageConverter.convertFile(svg, to: format)
+      XCTAssertNotNil(NSImage(contentsOf: output), format.title)
+    }
+  }
+
+  func testSmallSVGIsEnlarged() throws {
+    let image = try bitmap(ImageConverter.convertFile(makeSVG(width: 24, height: 12), to: .png))
+    XCTAssertEqual(image.pixelsWide, 1024)
+    XCTAssertEqual(image.pixelsHigh, 512)
+  }
+
+  func testLargeSVGKeepsItsSize() throws {
+    let image = try bitmap(ImageConverter.convertFile(makeSVG(width: 1500, height: 3000), to: .png))
+    XCTAssertEqual(image.pixelsWide, 1500)
+    XCTAssertEqual(image.pixelsHigh, 3000)
+  }
+
+  func testHugeSVGIsCapped() throws {
+    let image = try bitmap(ImageConverter.convertFile(makeSVG(width: 100_000, height: 50_000), to: .png))
+    XCTAssertEqual(image.pixelsWide, 8192)
+    XCTAssertEqual(image.pixelsHigh, 4096)
+  }
+
+  func testSVGWithOnlyAViewBoxKeepsItsProportions() throws {
+    let svg = try writeSVG("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 20'><rect width='40' height='20'/></svg>")
+    let image = try bitmap(ImageConverter.convertFile(svg, to: .png))
+    XCTAssertEqual(image.pixelsWide, 1024)
+    XCTAssertEqual(image.pixelsHigh, 512)
+  }
+
+  /// The left half is red and the right half empty.
+  func testSVGTransparency() throws {
+    let svg = try makeSVG(width: 24, height: 12)
+
+    let png = try bitmap(ImageConverter.convertFile(svg, to: .png))
+    let red = try XCTUnwrap(png.colorAt(x: 100, y: 100))
+    XCTAssertEqual(red.redComponent, 1, accuracy: 0.02)
+    XCTAssertEqual(red.greenComponent, 0, accuracy: 0.02)
+    XCTAssertEqual(red.alphaComponent, 1, accuracy: 0.02)
+    XCTAssertEqual(try XCTUnwrap(png.colorAt(x: 900, y: 100)).alphaComponent, 0, accuracy: 0.02)
+
+    let jpeg = try bitmap(ImageConverter.convertFile(svg, to: .jpeg))
+    let white = try XCTUnwrap(jpeg.colorAt(x: 900, y: 100))
+    XCTAssertEqual(white.redComponent, 1, accuracy: 0.02)
+    XCTAssertEqual(white.greenComponent, 1, accuracy: 0.02)
+  }
+
+  func testBrokenSVGIsUnreadable() throws {
+    let svg = try writeSVG("this is not an svg")
+    XCTAssertThrowsError(try ImageConverter.convertFile(svg, to: .png)) { error in
+      XCTAssertEqual(error.localizedDescription, ConversionError.unreadable.localizedDescription)
+    }
+  }
+
+  func testCopyTextFromSVG() async throws {
+    let svg = try writeSVG("""
+      <svg xmlns="http://www.w3.org/2000/svg" width="300" height="80">
+      <text x="20" y="52" font-family="Helvetica" font-size="40">Hello Fioka</text></svg>
+      """)
+    let segment = try XCTUnwrap(WheelSegments.segments(for: .tools, urls: [svg]).first { $0.id == "tool.text" })
+    _ = try await segment.perform([svg])
+    let text = try XCTUnwrap(NSPasteboard.general.string(forType: .string))
+    XCTAssertTrue(text.contains("Hello"), text)
+  }
+
   // MARK: - Audio
 
   func testAudioFormats() async throws {
@@ -222,6 +292,24 @@ class ConverterTests: XCTestCase {
     let file = try AVAudioFile(forWriting: url, settings: settings)
     try file.write(from: buffer)
     return url
+  }
+
+  private func writeSVG(_ markup: String) throws -> URL {
+    let url = directory.appendingPathComponent("drawing.svg")
+    try Data(markup.utf8).write(to: url)
+    return url
+  }
+
+  /// Red on the left half, nothing on the right.
+  private func makeSVG(width: Int, height: Int) throws -> URL {
+    try writeSVG("""
+      <svg xmlns="http://www.w3.org/2000/svg" width="\(width)" height="\(height)">
+      <rect width="\(width / 2)" height="\(height)" fill="#ff0000"/></svg>
+      """)
+  }
+
+  private func bitmap(_ url: URL) throws -> NSBitmapImageRep {
+    try XCTUnwrap(NSBitmapImageRep(data: Data(contentsOf: url)))
   }
 
   private func peak(of url: URL) throws -> Float {
