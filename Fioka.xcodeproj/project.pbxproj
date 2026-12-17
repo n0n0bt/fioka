@@ -42,6 +42,7 @@
 		2FF2E94E2E774B5B0093D72C /* NavigationManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2FF2E94D2E774B570093D72C /* NavigationManager.swift */; };
 		2FF2E9502E7808470093D72C /* AppImageView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2FF2E94F2E7808420093D72C /* AppImageView.swift */; };
 		33F10AC7A339F31206751D22 /* DropWheelTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6AE91B2C2AAF4DB57BB7EB0D /* DropWheelTests.swift */; };
+		F10CA5C2EE0000000000A003 /* ScreenRecordingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10CA5C2EE0000000000A004 /* ScreenRecordingTests.swift */; };
 		34BF8908A67CC9841B40A45A /* DropWheel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 318DBC8E980BC24712DD7E3C /* DropWheel.swift */; };
 		42E9C329301B7F9C00B6B55B /* AppIcon.icon in Resources */ = {isa = PBXBuildFile; fileRef = 42E9C328301B7F9C00B6B55B /* AppIcon.icon */; };
 		4762D6972467226100B3A2BA /* Localizable.strings in Resources */ = {isa = PBXBuildFile; fileRef = 4762D6992467226100B3A2BA /* Localizable.strings */; };
@@ -135,6 +136,7 @@
 		DA696BCE240177E800DE80CF /* Sorter.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA696BCD240177E800DE80CF /* Sorter.swift */; };
 		DA696BD22401EEE900DE80CF /* SorterTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA696BD12401EEE900DE80CF /* SorterTests.swift */; };
 		DA6D98E22AEABE03008A77CE /* Accessibility.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA6D98E12AEABE03008A77CE /* Accessibility.swift */; };
+		F10CA5C2EE0000000000A001 /* ScreenRecording.swift in Sources */ = {isa = PBXBuildFile; fileRef = F10CA5C2EE0000000000A002 /* ScreenRecording.swift */; };
 		DA740D7A2C21E6B0007B1A36 /* AdvancedSettings.strings in Resources */ = {isa = PBXBuildFile; fileRef = DA740D782C21E6B0007B1A36 /* AdvancedSettings.strings */; };
 		DA7A753E26A52F0F00DC16EF /* NSImage+Names.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA7A753D26A52F0F00DC16EF /* NSImage+Names.swift */; };
 		DA81D674252A056B009977BC /* Throttler.swift in Sources */ = {isa = PBXBuildFile; fileRef = DA81D673252A056B009977BC /* Throttler.swift */; };
@@ -274,6 +276,7 @@
 		67B1B7B16C214A9A8146309C /* pt */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = pt; path = pt.lproj/GeneralSettings.strings; sourceTree = "<group>"; };
 		6A598CB93F1619048327597B /* HintCardView.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = HintCardView.swift; sourceTree = "<group>"; };
 		6AE91B2C2AAF4DB57BB7EB0D /* DropWheelTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = DropWheelTests.swift; sourceTree = "<group>"; };
+		F10CA5C2EE0000000000A004 /* ScreenRecordingTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ScreenRecordingTests.swift; sourceTree = "<group>"; };
 		70A09AC0BB6546F8945081D3 /* FileConversion.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = FileConversion.swift; sourceTree = "<group>"; };
 		72119A3735382BF0EA70BC03 /* ScreenshotEditor.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = ScreenshotEditor.swift; sourceTree = "<group>"; };
 		72C94C4B662B4F0BBD150C82 /* km */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = km; path = km.lproj/Localizable.strings; sourceTree = "<group>"; };
@@ -476,6 +479,7 @@
 		DA696BCD240177E800DE80CF /* Sorter.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Sorter.swift; sourceTree = "<group>"; };
 		DA696BD12401EEE900DE80CF /* SorterTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SorterTests.swift; sourceTree = "<group>"; };
 		DA6D98E12AEABE03008A77CE /* Accessibility.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Accessibility.swift; sourceTree = "<group>"; };
+		F10CA5C2EE0000000000A002 /* ScreenRecording.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScreenRecording.swift; sourceTree = "<group>"; };
 		DA740D792C21E6B0007B1A36 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/AdvancedSettings.strings; sourceTree = "<group>"; };
 		DA740D7B2C21E6B6007B1A36 /* ar */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ar; path = ar.lproj/AdvancedSettings.strings; sourceTree = "<group>"; };
 		DA740D7C2C21E6B7007B1A36 /* bs */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = bs; path = bs.lproj/AdvancedSettings.strings; sourceTree = "<group>"; };
@@ -828,6 +832,7 @@
 				D637B3BD76601F923372EB96 /* ScreenshotEditorTests.swift */,
 				0DF1BFBE443D1768C2CA4A5F /* CardActionsTests.swift */,
 				6AE91B2C2AAF4DB57BB7EB0D /* DropWheelTests.swift */,
+				F10CA5C2EE0000000000A004 /* ScreenRecordingTests.swift */,
 				A04B27C4261CB07345F36743 /* ConverterTests.swift */,
 				79F1B696993B3D0A676E5964 /* ReadmeShowcaseTests.swift */,
 				532DB737001F23BDE60F5467 /* CardDrumTests.swift */,
@@ -920,6 +925,7 @@
 				DA19690C2C3EEF9300258481 /* Views */,
 				DAAEB195219694AE00A7883C /* About.swift */,
 				DA6D98E12AEABE03008A77CE /* Accessibility.swift */,
+				F10CA5C2EE0000000000A002 /* ScreenRecording.swift */,
 				DAEE38461E3DBEB100DD2966 /* AppDelegate.swift */,
 				DAB082952A2B7B850053E463 /* AppStoreReview.swift */,
 				2FB5BC9F2CD8F73C008B33F4 /* ApplicationImage.swift */,
@@ -1194,6 +1200,7 @@
 				74C0A211153B6E6D01FD93C6 /* ScreenshotEditorTests.swift in Sources */,
 				00837C3653BBCB45E5B29705 /* CardActionsTests.swift in Sources */,
 				33F10AC7A339F31206751D22 /* DropWheelTests.swift in Sources */,
+				F10CA5C2EE0000000000A003 /* ScreenRecordingTests.swift in Sources */,
 				6C936654329235B5E424642E /* ConverterTests.swift in Sources */,
 				C5336C658A6302DC81EF5FE9 /* ReadmeShowcaseTests.swift in Sources */,
 				6CBE3DA82BB78349F697CB24 /* CardDrumTests.swift in Sources */,
@@ -1254,6 +1261,7 @@
 				DA689FCC2C1D1D510009B887 /* MenuIcon.swift in Sources */,
 				DAAEB196219694AE00A7883C /* About.swift in Sources */,
 				DA6D98E22AEABE03008A77CE /* Accessibility.swift in Sources */,
+				F10CA5C2EE0000000000A001 /* ScreenRecording.swift in Sources */,
 				2F0EC7792E7727E3003E2EA9 /* HeightReaderModifier.swift in Sources */,
 				2F578C3D2EFFE8400088B759 /* ItemsProtocol.swift in Sources */,
 				DAFEF0B8249D7DEE006029E8 /* KeyboardShortcuts.Name+Shortcuts.swift in Sources */,
