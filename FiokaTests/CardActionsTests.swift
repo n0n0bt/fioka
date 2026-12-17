@@ -39,6 +39,21 @@ class CardActionsTests: XCTestCase {
     XCTAssertTrue(try Data(contentsOf: url).starts(with: Data("%PDF".utf8)))
   }
 
+  func testExportConvertsCopiedSVGFile() throws {
+    let svg = FileManager.default.temporaryDirectory.appendingPathComponent("\(UUID().uuidString).svg")
+    try Data("<svg xmlns='http://www.w3.org/2000/svg' width='40' height='20'><rect width='40' height='20'/></svg>".utf8).write(to: svg)
+    defer { try? FileManager.default.removeItem(at: svg) }
+    let item = HistoryItem()
+    Storage.shared.context.insert(item)
+    item.contents = [HistoryItemContent(type: NSPasteboard.PasteboardType.fileURL.rawValue, value: svg.dataRepresentation)]
+
+    let url = try CardActions.export(item, as: .png, scale: 0.5, toPasteboard: false)
+    defer { try? FileManager.default.removeItem(at: url) }
+    let image = try XCTUnwrap(NSBitmapImageRep(data: Data(contentsOf: url)))
+    XCTAssertEqual(image.pixelsWide, 512)
+    XCTAssertEqual(image.pixelsHigh, 256)
+  }
+
   private func imageItem() -> HistoryItem {
     let rep = NSBitmapImageRep(
       bitmapDataPlanes: nil, pixelsWide: 40, pixelsHigh: 20, bitsPerSample: 8,

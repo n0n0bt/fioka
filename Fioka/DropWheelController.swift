@@ -380,10 +380,7 @@ enum WheelSegments {
           try ImageConverter.convertFile(url, to: sameImageFormat(url), quality: 0.95, suffix: "clean")
         },
         copyText(kind: kind) { url in
-          guard let source = CGImageSourceCreateWithURL(url as CFURL, nil),
-                let image = CGImageSourceCreateImageAtIndex(source, 0, nil) else {
-            throw ConversionError.unreadable
-          }
+          let image = try ImageConverter.imageForTextRecognition(at: url)
           return try ScreenTextCapture.recognizeText(in: image, keepLineBreaks: Defaults[.captureKeepLineBreaks])
         }
       ]

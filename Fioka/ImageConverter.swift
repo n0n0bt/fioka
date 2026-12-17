@@ -53,24 +53,53 @@ enum ImageExportFormat: CaseIterable {
 }
 
 /// Image conversion with ImageIO, shared by the card actions and the drop
-/// wheel. No UI here: callers decide where results go and how to report them.
+/// wheel. SVG, which ImageIO cannot read, is drawn with AppKit first. No UI
+/// here: callers decide where results go and how to report them.
 enum ImageConverter {
   static func isImageFile(_ url: URL) -> Bool {
     UTType(filenameExtension: url.pathExtension)?.conforms(to: .image) ?? false
   }
 
-  /// Decodes the first image in `source`, applies `scale`, and encodes it.
-  /// Re-encoding without copying properties also drops EXIF and GPS metadata.
+  /// The image in a file, ready to convert: orientation applied, SVG drawn.
+  static func image(at url: URL) throws -> CGImage {
+    if isSVG(url) {
+      return try renderedSVG(at: url)
+    }
+    return try image(from: CGImageSourceCreateWithURL(url as CFURL, nil))
+  }
+
+  /// The image to run text recognition on. An SVG usually has no background,
+  /// and dark text on transparency reads as black on black, so it gets white.
+  static func imageForTextRecognition(at url: URL) throws -> CGImage {
+    let image = try image(at: url)
+    return isSVG(url) ? try flattened(image) : image
+  }
+
+  private static func isSVG(_ url: URL) -> Bool {
+    UTType(filenameExtension: url.pathExtension)?.conforms(to: .svg) ?? false
+  }
+
+  /// The image in pasteboard data.
+  static func image(from data: Data) throws -> CGImage {
+    try image(from: CGImageSourceCreateWithData(data as CFData, nil))
+  }
+
+  private static func image(from source: CGImageSource?) throws -> CGImage {
+    guard let source, let image = orientedImage(from: source) else {
+      throw ConversionError.unreadable
+    }
+    return image
+  }
+
+  /// Applies `scale` and encodes. Only pixels are passed on, which also drops
+  /// EXIF and GPS metadata.
   static func data(
-    from source: CGImageSource,
+    from image: CGImage,
     as format: ImageExportFormat,
     quality: Double = 0.9,
     scale: Double = 1
   ) throws -> Data {
-    guard var image = orientedImage(from: source) else {
-      throw ConversionError.unreadable
-    }
-
+    var image = image
     if scale != 1 {
       image = try resized(image, by: scale)
     }
@@ -90,10 +119,7 @@ enum ImageConverter {
     scale: Double = 1,
     suffix: String? = nil
   ) throws -> URL {
-    guard let source = CGImageSourceCreateWithURL(url as CFURL, nil) else {
-      throw ConversionError.unreadable
-    }
-    let data = try data(from: source, as: format, quality: quality, scale: scale)
+    let data = try data(from: image(at: url), as: format, quality: quality, scale: scale)
     let output = ConvertedFile.url(beside: url, suffix: suffix, type: format.type)
     try data.write(to: output, options: .withoutOverwriting)
     return output
@@ -118,6 +144,30 @@ enum ImageConverter {
       kCGImageSourceThumbnailMaxPixelSize: max(width, height)
     ] as CFDictionary
     return CGImageSourceCreateThumbnailAtIndex(source, 0, options)
+  }
+
+  /// Long side, in pixels, of a drawn SVG. Icons often declare 24×24, which
+  /// would give a useless bitmap, so small ones are enlarged; the upper limit
+  /// keeps an SVG that declares a huge size from exhausting memory.
+  private static let svgPixels: ClosedRange<CGFloat> = 1024...8192
+
+  /// ImageIO opens an SVG but finds no images in it, so AppKit draws it, as
+  /// vectors, straight at the output size.
+  private static func renderedSVG(at url: URL) throws -> CGImage {
+    guard let svg = NSImage(contentsOf: url), svg.isValid, svg.size.width > 0, svg.size.height > 0 else {
+      throw ConversionError.unreadable
+    }
+    let longSide = max(svg.size.width, svg.size.height)
+    let scale = min(max(longSide, svgPixels.lowerBound), svgPixels.upperBound) / longSide
+    let width = max(1, Int((svg.size.width * scale).rounded()))
+    let height = max(1, Int((svg.size.height * scale).rounded()))
+
+    return try draw(width: width, height: height, background: nil) { context in
+      NSGraphicsContext.saveGraphicsState()
+      defer { NSGraphicsContext.restoreGraphicsState() }
+      NSGraphicsContext.current = NSGraphicsContext(cgContext: context, flipped: false)
+      svg.draw(in: NSRect(x: 0, y: 0, width: width, height: height))
+    }
   }
 
   /// Writes an already-decoded image, e.g. a rendered PDF page.
